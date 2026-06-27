@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Ecommerce Store</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script src="https://unpkg.com/lucide@latest"></script>
+        <script src="https://cdn.jsdelivr.net/npm/marked@11/marked.min.js"></script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+                <link rel="stylesheet" href="style.css" />
+    </head>
+    <body class="bg-gray-50">
+        <!-- Overlay -->
+        <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3 class="text-base font-semibold flex items-center gap-2">
+                    <i data-lucide="bot" class="w-5 h-5"></i>
+                    AI Assistant
+                </h3>
+                <button
+                    class="text-gray-500 hover:text-gray-900 cursor-pointer"
+                    onclick="toggleSidebar()"
+                >
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="sidebar-body" id="chat-history">
+                <div
+                    class="text-center text-gray-500 py-8 text-sm flex flex-col items-center gap-2"
+                    id="chat-placeholder"
+                >
+                    <i
+                        data-lucide="message-circle"
+                        class="w-8 h-8 text-gray-400"
+                    ></i>
+                    <span id="chat-placeholder-text">Start chatting...</span>
+                    <button
+                        class="btn btn-primary mt-2"
+                        onclick="showAuthModal()"
+                        id="login-to-chat-btn"
+                        style="display: none"
+                    >
+                        Login to Chat
+                    </button>
+                </div>
+            </div>
+            <div class="sidebar-footer">
+                <form
+                    id="chat-form"
+                    onsubmit="
+                        handleChatSubmit(event);
+                        return false;
+                    "
+                >
+                    <input
+                        type="text"
+                        id="chat-input"
+                        placeholder="Ask me to find products..."
+                        class="input mb-3"
+                        autocomplete="off"
+                    />
+                    <div class="flex gap-2">
+                        <button
+                            type="submit"
+                            class="btn btn-primary flex-1 flex items-center justify-center gap-2"
+                            id="send-btn"
+                        >
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            Send
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-secondary flex-1 flex items-center justify-center gap-2"
+                            onclick="clearChat()"
+                        >
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            Clear
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Auth Modal -->
+        <div
+            id="auth-modal"
+            class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center"
+        >
+            <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold" id="auth-modal-title">
+                        Login
+                    </h2>
+                    <button
+                        class="text-gray-500 hover:text-gray-900"
+                        onclick="closeAuthModal()"
+                    >
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div id="auth-form-container">
+                    <!-- Login Form -->
+                    <form
+                        id="login-form"
+                        onsubmit="
+                            handleLogin(event);
+                            return false;
+                        "
+                    >
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium mb-2"
+                                >Email</label
+                            >
+                            <input
+                                type="email"
+                                id="login-email"
+                                class="input"
+                                required
+                                placeholder="your@email.com"
+                            />
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium mb-2"
+                                >Password</label
+                            >
+                            <div class="relative">
+                                <input
+                                    type="password"
+                                    id="login-password"
+                                    class="input pr-10"
+                                    required
+                                    placeholder="Password"
+                                />
+                                <button
+                                    type="button"
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
+                                    onclick="
+                                        togglePasswordVisibility(
+                                            'login-password',
+                                            'login-password-toggle',
+                                        )
+                                    "
+                                    id="login-password-toggle"
+                                >
+                                    <i data-lucide="eye" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button
+                            type="submit"
+                            class="btn btn-primary w-full mb-2"
+                        >
+                            Login
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-secondary w-full"
+                            onclick="showRegisterForm()"
+                        >
+                            Don't have an account? Register
+                        </button>
+                    </form>
+
+                    <!-- Register Form -->
+                    <form
+                        id="register-form"
+                        onsubmit="
+                            handleRegister(event);
+                            return false;
+                        "
+                        style="display: none"
+                    >
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium mb-2"
+                                >Email</label
+                            >
+                            <input
+                                type="email"
+                                id="register-email"
+                                class="input"
+                                required
+                                placeholder="your@email.com"
+                            />
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium mb-2"
+                                >Password</label
+                            >
+                            <div class="relative">
+                                <input
+                                    type="password"
+                                    id="register-password"
+                                    class="input pr-10"
+                                    required
+                                    placeholder="Password"
+                                    minlength="6"
+                                />
+                                <button
+                                    type="button"
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
+                                    onclick="
+                                        togglePasswordVisibility(
+                                            'register-password',
+                                            'register-password-toggle',
+                                        )
+                                    "
+                                    id="register-password-toggle"
+                                >
+                                    <i data-lucide="eye" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button
+                            type="submit"
+                            class="btn btn-primary w-full mb-2"
+                        >
+                            Register
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-secondary w-full"
+                            onclick="showLoginForm()"
+                        >
+                            Already have an account? Login
+                        </button>
+                    </form>
+                </div>
+                <div
+                    id="auth-error"
+                    class="text-red-500 text-sm mt-2"
+                    style="display: none"
+                ></div>
+            </div>
+        </div>
+
+        <!-- Sticky Header Section -->
+        <div class="sticky-header">
+            <div class="sticky-header-content">
+                <!-- Header -->
+                <div class="flex justify-between items-center mb-6">
+                    <h1 class="text-3xl font-bold flex items-center gap-2">
+                        <i data-lucide="shopping-bag" class="w-8 h-8"></i>
+                        Ecommerce Store
+                    </h1>
+                    <div class="flex items-center gap-2">
+                        <div
+                            id="user-info"
+                            class="flex items-center gap-2 mr-4"
+                            style="display: none"
+                        >
+                            <span
+                                class="text-sm text-gray-600"
+                                id="user-email"
+                            ></span>
+                            <button
+                                class="btn btn-secondary text-sm flex items-center gap-1"
+                                onclick="viewOrderHistory()"
+                            >
+                                <i data-lucide="package" class="w-4 h-4"></i>
+                                Orders
+                            </button>
+                            <button
+                                class="btn btn-secondary text-sm"
+                                onclick="logout()"
+                            >
+                                Logout
+                            </button>
+                        </div>
+                        <button
+                            class="btn btn-primary flex items-center gap-2"
+                            onclick="
+                                localStorage.getItem('auth_token')
+                                    ? toggleSidebar()
+                                    : showAuthModal()
+                            "
+                            id="chat-btn"
+                        >
+                            <i data-lucide="message-square" class="w-4 h-4"></i>
+                            Chat
+                        </button>
+                        <div
+                            class="relative"
+                            id="cart-icon"
+                            style="display: none"
+                        >
+                            <button
+                                class="btn btn-secondary flex items-center gap-2"
+                                onclick="toggleCart()"
+                            >
+                                <i
+                                    data-lucide="shopping-cart"
+                                    class="w-4 h-4"
+                                ></i>
+                                Cart
+                            </button>
+                            <span
+                                class="cart-badge"
+                                id="cart-badge"
+                                style="display: none"
+                                >0</span
+                            >
+                        </div>
+                        <button
+                            class="btn btn-secondary flex items-center gap-2"
+                            onclick="showAuthModal()"
+                            id="login-btn"
+                            style="display: none"
+                        >
+                            <i data-lucide="log-in" class="w-4 h-4"></i>
+                            Login
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search -->
+                <div class="grid grid-cols-4 gap-4 mb-6 pb-2">
+                    <div class="col-span-3">
+                        <input
+                            type="text"
+                            id="search-input"
+                            placeholder="Search by name, description, or category..."
+                            class="input"
+                            onkeyup="handleSearch()"
+                        />
+                    </div>
+                    <div>
+                        <select
+                            id="category-filter"
+                            class="input"
+                            onchange="handleSearch()"
+                        >
+                            <option value="All">All</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Appliances">Appliances</option>
+                            <option value="Furniture">Furniture</option>
+                            <option value="Stationery">Stationery</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="main-content">
+            <div class="max-w-7xl mx-auto" style="padding: 2rem">
+                <!-- Products Grid -->
+                <div
+                    id="products-container"
+                    class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                >
+                    <!-- Products will be loaded here -->
+                </div>
+
+                <div
+                    id="loading"
+                    class="text-center py-8 text-gray-500"
+                    style="display: none"
+                >
+                    Loading products...
+                </div>
+
+                <div
+                    id="no-products"
+                    class="text-center py-8 text-gray-500"
+                    style="display: none"
+                >
+                    No products found.
+                </div>
+            </div>
+        </div>
+
+        <!-- Checkout Page -->
+        <div id="checkout-page" class="main-content" style="display: none">
+            <div class="max-w-2xl mx-auto">
+                <div class="flex items-center gap-4 mb-6">
+                    <button
+                        class="btn btn-secondary flex items-center gap-2"
+                        onclick="goBackToProducts()"
+                    >
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        Back to Products
+                    </button>
+                    <h1 class="text-2xl font-bold">Checkout</h1>
+                </div>
+
+                <div class="card mb-6">
+                    <h2 class="text-lg font-semibold mb-4">Order Summary</h2>
+                    <div id="checkout-items"></div>
+                    <div
+                        class="mt-4 pt-4 border-t flex justify-between items-center"
+                    >
+                        <span class="text-lg font-semibold">Total:</span>
+                        <span
+                            class="text-2xl font-bold"
+                            id="checkout-total-amount"
+                            >$0.00</span
+                        >
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2 class="text-lg font-semibold mb-4">
+                        Shipping Information
+                    </h2>
+                    <p class="text-gray-600 mb-4">
+                        No payment required. Order will be processed
+                        immediately.
+                    </p>
+                    <button
+                        class="btn btn-primary w-full flex items-center justify-center gap-2"
+                        onclick="completeCheckout()"
+                    >
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        Place Order
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cart Modal -->
+        <div
+            id="cart-modal"
+            class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center"
+        >
+            <div
+                class="bg-white rounded-lg p-6 max-w-md w-full mx-4 max-h-[80vh] overflow-y-auto"
+            >
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold flex items-center gap-2">
+                        <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                        Shopping Cart
+                    </h2>
+                    <button
+                        class="text-gray-500 hover:text-gray-900"
+                        onclick="toggleCart()"
+                    >
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div id="cart-items">
+                    <!-- Cart items will be loaded here -->
+                </div>
+                <div class="mt-4 pt-4 border-t">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="font-semibold">Total:</span>
+                        <span class="font-bold text-lg" id="cart-total"
+                            >$0.00</span
+                        >
+                    </div>
+                    <div id="cart-actions" style="display: none">
+                        <button
+                            class="btn btn-primary w-full flex items-center justify-center gap-2 mb-2"
+                            onclick="handleCartCheckout()"
+                        >
+                            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                            Checkout
+                        </button>
+                        <button
+                            class="btn btn-secondary w-full flex items-center justify-center gap-2"
+                            onclick="clearCart()"
+                        >
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            Clear Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order History Modal -->
+        <div
+            id="order-history-modal"
+            class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center"
+        >
+            <div
+                class="bg-white rounded-lg p-6 max-w-3xl w-full mx-4 max-h-[80vh] overflow-y-auto"
+            >
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold flex items-center gap-2">
+                        <i data-lucide="package" class="w-5 h-5"></i>
+                        Order History
+                    </h2>
+                    <button
+                        class="text-gray-500 hover:text-gray-900"
+                        onclick="toggleOrderHistory()"
+                    >
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+                <div id="order-history-content">
+                    <!-- Order history will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Container -->
+        <div id="toast-container" class="toast-container"></div>
+
+                <script src="script.js"></script>
+    </body>
+</html>
