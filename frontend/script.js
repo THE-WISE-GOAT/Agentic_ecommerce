@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:8000";
+const API_URL = "http://localhost:8001";
             let chatHistory = [];
             let allProducts = [];
             let cart = { items: [], total: 0, item_count: 0 };
