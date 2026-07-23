@@ -15,56 +15,71 @@ AI agent powered ecommerce website with natural language shopping assistant.
 - `uv` or `pip` for dependency management
 - Ollama (for the AI chat agent)
 
-## Setup
+## Quick Start
+
+1. **Start PostgreSQL** (either your local instance or Docker):
+    ```bash
+    make docker-up
+    ```
+    This maps Postgres to host port `5433` to avoid conflicts with local Postgres on `5432`.
+    Or start your own PostgreSQL and ensure it is reachable at the URL you configure in `backend/.env`.
+
+2. **Install dependencies and initialize the database**:
+    ```bash
+    make setup
+    ```
+    This installs Python deps via `uv sync`, creates tables, and seeds sample products.
+
+3. **Start the backend and frontend** (in separate terminals):
+     ```bash
+     make run-backend   # FastAPI at http://localhost:8001
+     make run-frontend  # Static server at http://localhost:3000
+     ```
+     Open `http://localhost:3000` in your browser.
+
+## Manual Setup (without Make)
 
 1. Install backend dependencies:
-   ```bash
-   cd backend
-   uv sync
-   ```
+     ```bash
+     cd backend
+     pip install .
+     ```
 
 2. Start PostgreSQL and set the database URL:
-   ```bash
-   export POSTGRES_URL="postgresql://user:password@localhost:5432/ecommerce"
-   ```
+     ```bash
+     export POSTGRES_URL="postgresql://user:password@localhost:5433/ecommerce"
+     ```
 
 3. Seed the database with sample products:
-   ```bash
-   cd backend
-   python data_seeder.py
-   ```
+     ```bash
+     cd backend
+     python data_seeder.py
+     ```
 
 4. Start the backend server:
-   ```bash
-   cd backend
-   python backend.py
-   ```
-   The API will be available at `http://localhost:8000`.
+     ```bash
+     cd backend
+     python backend.py
+     ```
+     The API will be available at `http://localhost:8000`.
 
 5. Serve the frontend:
-   ```bash
-   cd frontend
-   python -m http.server 3000
-   ```
-   Open `http://localhost:3000` in your browser.
-
-## Features
-
-- Product browsing with search and category filtering
-- Shopping cart with quantity management
-- Checkout and order history
-- AI assistant chat for natural language product search and commands
-- User authentication (register/login)
-- JWT-based session management
+     ```bash
+     cd frontend
+     python -m http.server 3000
+     ```
+     Open `http://localhost:3000` in your browser.
 
 ## Environment Variables
 
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `POSTGRES_URL` | PostgreSQL connection string | Required |
-| `LANGCHAIN_API_KEY` | LangSmith API key for tracing | Pre-configured |
+| `LANGCHAIN_API_KEY` | LangSmith API key for tracing | Optional |
 | `LANGCHAIN_TRACING_V2` | Enable LangSmith tracing | `true` |
 | `LANGCHAIN_PROJECT` | LangSmith project name | `agentic-ecommerce` |
+| `OLLAMA_BASE_URL` | Ollama server URL | `http://localhost:11434` |
+| `JWT_SECRET_KEY` | Secret for JWT auth | Change in production |
 
 ## Database Schema
 
@@ -76,3 +91,9 @@ The application uses the `public` schema for ecommerce tables:
 - `order_items`
 
 LangGraph checkpoints are stored in the `langgraph` schema.
+
+## Troubleshooting
+
+- If tables already exist, `init_database()` skips creation.
+- If you change models, recreate tables via `make db-reset` or Alembic.
+- Ensure Ollama is running and `qwen2.5:3b` is pulled for the AI chat.
