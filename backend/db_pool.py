@@ -8,6 +8,12 @@ import os
 from psycopg_pool import ConnectionPool
 from typing import Optional
 
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 # Get connection string from environment variable
 POSTGRES_URL = os.getenv("POSTGRES_URL")
 
