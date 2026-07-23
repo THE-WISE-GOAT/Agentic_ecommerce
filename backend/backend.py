@@ -19,9 +19,6 @@ except ImportError:
 
 # Configure LangSmith tracing
 os.environ.setdefault("LANGCHAIN_TRACING_V2", "true")
-if "LANGCHAIN_API_KEY" not in os.environ:
-    langsmith_key = os.getenv("LANGCHAIN_API_KEY", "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")
-    os.environ["LANGCHAIN_API_KEY"] = langsmith_key
 if "LANGCHAIN_PROJECT" not in os.environ:
     os.environ.setdefault("LANGCHAIN_PROJECT", "agentic-ecommerce")
 from database import (
@@ -56,7 +53,7 @@ app.add_middleware(
 )
 
 # JWT Configuration
-SECRET_KEY = "your-secret-key-change-in-production"  # Change this in production!
+SECRET_KEY = os.getenv("JWT_SECRET_KEY", "your-secret-key-change-in-production")  # Change this in production!
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
 
@@ -475,4 +472,6 @@ def clear_chat_history(current_user: dict = Depends(get_current_user)):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    import os
+    port = int(os.getenv("PORT", 8000))
+    uvicorn.run(app, host="0.0.0.0", port=port)
