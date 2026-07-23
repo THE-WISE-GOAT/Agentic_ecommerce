@@ -26,10 +26,6 @@ except ImportError:
 # Configure LangSmith tracing
 # These environment variables enable LangSmith observability
 os.environ.setdefault("LANGCHAIN_TRACING_V2", "true")
-if "LANGCHAIN_API_KEY" not in os.environ:
-    # Set from .env or use the provided key
-    langsmith_key = os.getenv("LANGCHAIN_API_KEY", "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")
-    os.environ["LANGCHAIN_API_KEY"] = langsmith_key
 if "LANGCHAIN_PROJECT" not in os.environ:
     os.environ.setdefault("LANGCHAIN_PROJECT", "agentic-ecommerce")
 from database import (
