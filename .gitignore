@@ -26,9 +26,12 @@ build/
 .Trashes
 ehthumbs.db
 Thumbs.db
+backend/.env
 .env
 .env.local
 .env.*.local
 *.log
 node_modules/
-alembic/versions/__pycache__/
+backend/.DS_Store
+backend/alembic/.DS_Store
+backend/**/__pycache__/
