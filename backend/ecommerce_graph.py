@@ -1,13 +1,12 @@
 """
 LangGraph workflow for processing natural language ecommerce commands using reactive tool calling
 """
-from typing import Annotated, TypedDict, Optional, Dict
+from typing import Annotated, TypedDict, Optional, Dict, List
 import threading
 from contextvars import ContextVar
 from langgraph.graph.message import add_messages
 from langchain_ollama import ChatOllama
 from langchain_core.tools import tool
-from langchain.agents import create_agent
 from langgraph.prebuilt import ToolNode
 from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.postgres import PostgresSaver
@@ -23,9 +22,13 @@ except ImportError:
     # dotenv not installed, continue without it
     pass
 
-# Configure LangSmith tracing
-# These environment variables enable LangSmith observability
-os.environ.setdefault("LANGCHAIN_TRACING_V2", "true")
+# Configure LangSmith tracing only if a real key is provided
+langsmith_key = os.getenv("LANGCHAIN_API_KEY")
+if langsmith_key:
+    os.environ.setdefault("LANGCHAIN_TRACING_V2", "true")
+    os.environ["LANGCHAIN_API_KEY"] = langsmith_key
+else:
+    os.environ.setdefault("LANGCHAIN_TRACING_V2", "false")
 if "LANGCHAIN_PROJECT" not in os.environ:
     os.environ.setdefault("LANGCHAIN_PROJECT", "agentic-ecommerce")
 from database import (
@@ -504,14 +507,48 @@ tools = [
     checkout_tool
 ]
 
-# Initialize LLM
-llm = ChatOllama(model="qwen2.5:3b")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5-coder:3b")
+llm = ChatOllama(model=OLLAMA_MODEL)
+llm_with_tools = llm.bind_tools(tools)
 
-# Create the ReAct agent with the LLM and tools
-agent = create_agent(llm, tools)
-
-# Use ToolNode for automatic tool execution
 tool_node = ToolNode(tools)
+
+
+def _extract_tool_call_from_text(content: str):
+    """Extract a tool call from LLM text output when native tool_calls are not emitted."""
+    if not content:
+        return None
+
+    import json
+    import re
+
+    cleaned = re.sub(r"```(?:json)?\s*", "", content)
+    cleaned = cleaned.strip()
+
+    def _try_parse_tool(text: str):
+        try:
+            data = json.loads(text)
+        except (json.JSONDecodeError, TypeError):
+            return None
+        if isinstance(data, dict) and "name" in data and "arguments" in data:
+            return {
+                "name": data["name"],
+                "args": data.get("arguments") or {},
+                "id": f"call_{abs(hash(content)):08x}",
+                "type": "tool_call",
+            }
+        return None
+
+    parsed = _try_parse_tool(cleaned)
+    if parsed:
+        return parsed
+
+    match = re.search(r"\{[^{}]*\"name\"[^{}]*\}", content, re.DOTALL)
+    if match:
+        return _try_parse_tool(match.group(0))
+
+    return None
+
 
 # Agent node - calls LLM which can decide to use tools
 def call_agent(state: EcommerceAgentState) -> EcommerceAgentState:
@@ -544,19 +581,19 @@ Available Products (sample):
 Current Cart:
 {cart_context if cart_context else "Cart is empty"}
 
-When users ask about products by name (not ID), use the find_products_tool to search for matching products.
-When users want to add items, use the product ID from search results.
-Always use the appropriate tool to perform actions."""
-        # Prepend system message as SystemMessage object
+IMPORTANT: When users ask about products or want to perform shopping actions, ALWAYS use the appropriate tool. Do not output JSON tool calls as text - use the actual tool calling mechanism. If a user asks to add an item, call add_to_cart_tool. If they ask to search for products, call find_products_tool. If they ask about their cart, call view_cart_tool. Always respond using tools when applicable."""
         messages = [SystemMessage(content=system_msg)] + messages
     
-    # Call agent with messages dict
-    result = agent.invoke({"messages": messages})
-    
-    # Extract new messages from result
-    new_messages = result.get("messages", [])
-    
-    return {"messages": new_messages}
+    response = llm_with_tools.invoke(messages)
+    if not getattr(response, "tool_calls", None):
+        extracted = _extract_tool_call_from_text(getattr(response, "content", "") or "")
+        if extracted:
+            from langchain_core.messages import AIMessage
+            response = AIMessage(
+                content=response.content,
+                tool_calls=[extracted],
+            )
+    return {"messages": [response]}
 
 # Conditional edge function - check if agent wants to call tools
 def should_continue(state: EcommerceAgentState) -> str:
@@ -954,6 +991,27 @@ def get_ecommerce_graph():
         _ecommerce_graph = create_ecommerce_graph()
     return _ecommerce_graph
 
+def _ollama_base_url() -> str:
+    return os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+
+def is_ollama_connection_error(error: Exception) -> bool:
+    """Detect whether an exception is likely due to Ollama being unreachable."""
+    error_msg = str(error).lower()
+    return (
+        "ollama" in error_msg
+        or "connection refused" in error_msg
+        or "errno 61" in error_msg
+        or "connecterror" in error_msg
+    )
+
+def ollama_unavailable_result(thread_id: Optional[str] = None) -> dict:
+    return {
+        "success": False,
+        "message": "AI assistant is currently unavailable. Make sure Ollama is running (default: http://localhost:11434).",
+        "error": "ollama_unavailable",
+        "ollama_url": _ollama_base_url(),
+    }
+
 def process_command_with_graph(command: str, thread_id: Optional[str] = None) -> dict:
     """
     Process a natural language command using LangGraph
@@ -968,14 +1026,13 @@ def process_command_with_graph(command: str, thread_id: Optional[str] = None) ->
     try:
         graph = get_ecommerce_graph()
         if graph is None:
-            return {
-                "success": False,
-                "message": "Error: Failed to initialize ecommerce graph. Please check backend logs."
-            }
+            return ollama_unavailable_result(thread_id)
     except Exception as e:
         error_msg = str(e) if str(e) else repr(e)
         print(f"Error getting graph: {error_msg}")
         print(f"Traceback: {traceback.format_exc()}")
+        if is_ollama_connection_error(e):
+            return ollama_unavailable_result(thread_id)
         return {
             "success": False,
             "message": f"Error initializing graph: {error_msg}",
@@ -1021,6 +1078,8 @@ def process_command_with_graph(command: str, thread_id: Optional[str] = None) ->
         print(f"Graph invocation error ({error_type}): {error_msg}")
         print(f"Traceback: {traceback.format_exc()}")
         set_current_user_id(None, thread_id)  # Clear on error
+        if is_ollama_connection_error(e):
+            return ollama_unavailable_result(thread_id)
         return {
             "success": False,
             "message": f"Error executing command ({error_type}): {error_msg}",
@@ -1354,12 +1413,21 @@ def process_command_with_graph_stream(command: str, thread_id: Optional[str] = N
         print(f"Graph streaming error ({error_type}): {error_msg}")
         print(f"Traceback: {traceback.format_exc()}")
         set_current_user_id(None, thread_id)
-        yield {
-            "type": "error",
-            "message": f"Error executing command ({error_type}): {error_msg}",
-            "success": False,
-            "error": error_msg,
-            "error_type": error_type
-        }
+        if is_ollama_connection_error(e):
+            yield {
+                "type": "error",
+                "message": ollama_unavailable_result(thread_id)["message"],
+                "success": False,
+                "error": "ollama_unavailable",
+                "error_type": error_type,
+            }
+        else:
+            yield {
+                "type": "error",
+                "message": f"Error executing command ({error_type}): {error_msg}",
+                "success": False,
+                "error": error_msg,
+                "error_type": error_type
+            }
     finally:
         set_current_user_id(None, thread_id)
