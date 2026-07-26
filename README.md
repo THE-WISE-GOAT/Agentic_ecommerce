@@ -28,7 +28,7 @@ AI agent powered ecommerce website with natural language shopping assistant.
     ```bash
     make setup
     ```
-    This installs Python deps via `uv sync`, creates tables, and seeds sample products.
+    This installs Python deps via `pip install .`, creates tables, and seeds sample products.
 
 3. **Start the backend and frontend** (in separate terminals):
      ```bash
@@ -61,7 +61,7 @@ AI agent powered ecommerce website with natural language shopping assistant.
      cd backend
      python backend.py
      ```
-     The API will be available at `http://localhost:8000`.
+     The API will be available at `http://localhost:8000` or the port configured via `PORT` env.
 
 5. Serve the frontend:
      ```bash
@@ -79,7 +79,9 @@ AI agent powered ecommerce website with natural language shopping assistant.
 | `LANGCHAIN_TRACING_V2` | Enable LangSmith tracing | `true` |
 | `LANGCHAIN_PROJECT` | LangSmith project name | `agentic-ecommerce` |
 | `OLLAMA_BASE_URL` | Ollama server URL | `http://localhost:11434` |
+| `OLLAMA_MODEL` | Ollama model name | `qwen2.5-coder:3b` |
 | `JWT_SECRET_KEY` | Secret for JWT auth | Change in production |
+| `OLLAMA_MODEL` | Ollama model name | `qwen2.5-coder:3b` |
 
 ## Database Schema
 
@@ -96,4 +98,4 @@ LangGraph checkpoints are stored in the `langgraph` schema.
 
 - If tables already exist, `init_database()` skips creation.
 - If you change models, recreate tables via `make db-reset` or Alembic.
-- Ensure Ollama is running and `qwen2.5:3b` is pulled for the AI chat.
+- Ensure Ollama is running and `qwen2.5-coder:3b` is available for the AI chat.
