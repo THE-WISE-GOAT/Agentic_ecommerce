@@ -844,10 +844,13 @@ const API_URL = "http://localhost:8001";
                                   onmouseout="this.style.opacity='1'">
                             <i data-lucide="shopping-cart" style="width: 16px; height: 16px;"></i>
                             View Cart
-                          </button>
-                        </div>
-                      `;
-                                        }
+                           </button>
+                         </div>
+                       `;
+                                         if (success === true) {
+                                             loadCart();
+                                         }
+                                         }
 
                                         if (
                                             graphResult.products &&
@@ -1159,6 +1162,11 @@ const API_URL = "http://localhost:8001";
                             success: finalResult?.success !== false,
                         });
                         saveChatHistory();
+                    }
+
+                    const chatResult = finalResult?.result || {};
+                    if (chatResult.status === "UPDATED_CART" || chatResult.order_placed) {
+                        loadCart();
                     }
                 } catch (error) {
                     console.error("Error:", error);
