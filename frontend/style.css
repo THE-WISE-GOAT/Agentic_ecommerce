@@ -413,7 +413,137 @@
                 margin-right: 400px;
             }
 
-            .sidebar:not(.open) ~ .main-content,
-            body:not(:has(.sidebar.open)) .main-content {
-                margin-right: 0;
-            }
+.sidebar:not(.open) ~ .main-content,
+             body:not(:has(.sidebar.open)) .main-content {
+                 margin-right: 0;
+             }
+
+             /* Dark mode */
+             [data-theme="dark"] {
+                 --background: 222.2 47.4% 11.2%;
+                 --foreground: 210 40% 98%;
+                 --card: 217.2 32.6% 17.5%;
+                 --card-foreground: 210 40% 98%;
+                 --popover: 217.2 32.6% 17.5%;
+                 --popover-foreground: 210 40% 98%;
+                 --primary: 210 40% 98%;
+                 --primary-foreground: 222.2 47.4% 11.2%;
+                 --secondary: 217.2 32.6% 17.5%;
+                 --secondary-foreground: 210 40% 98%;
+                 --muted: 217.2 32.6% 17.5%;
+                 --muted-foreground: 215.4 16.3% 65.1%;
+                 --accent: 217.2 32.6% 17.5%;
+                 --accent-foreground: 210 40% 98%;
+                 --destructive: 0 62.8% 30.6%;
+                 --destructive-foreground: 210 40% 98%;
+                 --border: 217.2 32.6% 25%;
+                 --input: 217.2 32.6% 25%;
+                 --ring: 210 40% 98%;
+             }
+
+             [data-theme="dark"] body {
+                 background: hsl(var(--background));
+                 color: hsl(var(--foreground));
+             }
+
+             [data-theme="dark"] .sidebar {
+                 background: hsl(var(--card));
+                 border-left-color: hsl(var(--border));
+             }
+
+             [data-theme="dark"] .sidebar-header {
+                 border-bottom-color: hsl(var(--border));
+             }
+
+             [data-theme="dark"] .sidebar-footer {
+                 background: hsl(var(--card));
+                 border-top-color: hsl(var(--border));
+             }
+
+             [data-theme="dark"] .chat-message {
+                 background: hsl(var(--muted));
+             }
+
+             [data-theme="dark"] .chat-message code,
+             [data-theme="dark"] .chat-message pre {
+                 background: hsl(var(--border));
+             }
+
+             [data-theme="dark"] .status-log {
+                 background: hsl(var(--muted));
+                 border-color: hsl(var(--border));
+             }
+
+             [data-theme="dark"] .card {
+                 background: hsl(var(--card));
+                 border-color: hsl(var(--border));
+                 box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.3);
+             }
+
+             [data-theme="dark"] .btn-secondary {
+                 background: hsl(var(--secondary));
+                 border-color: hsl(var(--border));
+             }
+
+             [data-theme="dark"] .btn-secondary:hover {
+                 background: hsl(var(--secondary) / 0.8);
+             }
+
+             [data-theme="dark"] .input {
+                 background: hsl(var(--card));
+                 border-color: hsl(var(--input));
+                 color: hsl(var(--foreground));
+             }
+
+             [data-theme="dark"] .input::placeholder {
+                 color: hsl(var(--muted-foreground));
+             }
+
+             [data-theme="dark"] .toast {
+                 background: hsl(var(--card));
+                 border-color: hsl(var(--border));
+             }
+
+             [data-theme="dark"] .overlay {
+                 background: rgba(0, 0, 0, 0.7);
+             }
+
+             [data-theme="dark"] .sticky-header {
+                 background: hsl(var(--background));
+                 border-bottom-color: hsl(var(--border));
+             }
+
+             [data-theme="dark"] .chat-message-success {
+                 background: hsl(142.1 76.2% 36.3% / 0.15);
+                 border-left-color: hsl(142.1 70.6% 45.3%);
+             }
+
+             [data-theme="dark"] .chat-message-warning {
+                 background: hsl(38 92% 50% / 0.1);
+                 border-left-color: hsl(38 92% 50%);
+             }
+
+             /* Theme toggle button */
+             .theme-toggle {
+                 display: flex;
+                 align-items: center;
+                 justify-content: center;
+                 width: 2.5rem;
+                 height: 2.5rem;
+                 border-radius: var(--radius);
+                 border: 1px solid hsl(var(--border));
+                 background: hsl(var(--secondary));
+                 color: hsl(var(--secondary-foreground));
+                 cursor: pointer;
+                 transition: all 0.2s;
+             }
+
+             .theme-toggle:hover {
+                 background: hsl(var(--muted));
+             }
+
+             [data-theme="dark"] .theme-toggle {
+                 background: hsl(var(--secondary));
+                 border-color: hsl(var(--border));
+                 color: hsl(var(--secondary-foreground));
+             }
