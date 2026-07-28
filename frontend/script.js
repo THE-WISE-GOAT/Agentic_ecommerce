@@ -1,13 +1,33 @@
 const API_URL = "http://localhost:8001";
-            let chatHistory = [];
-            let allProducts = [];
-            let cart = { items: [], total: 0, item_count: 0 };
-            let authToken = localStorage.getItem("auth_token") || null;
-            let currentUser = JSON.parse(
-                localStorage.getItem("current_user") || "null",
-            );
+             let chatHistory = [];
+             let allProducts = [];
+             let cart = { items: [], total: 0, item_count: 0 };
+             let authToken = localStorage.getItem("auth_token") || null;
+             let currentUser = JSON.parse(
+                 localStorage.getItem("current_user") || "null",
+             );
 
-            // Toast notification function
+             // Theme toggle function
+             function toggleTheme() {
+                 const html = document.documentElement;
+                 const currentTheme = html.getAttribute("data-theme");
+                 const newTheme = currentTheme === "dark" ? "light" : "dark";
+                 html.setAttribute("data-theme", newTheme);
+                 localStorage.setItem("theme", newTheme);
+                 lucide.createIcons();
+             }
+
+             function initTheme() {
+                 const savedTheme = localStorage.getItem("theme");
+                 if (savedTheme) {
+                     document.documentElement.setAttribute("data-theme", savedTheme);
+                 } else if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+                     document.documentElement.setAttribute("data-theme", "dark");
+                 }
+                 lucide.createIcons();
+             }
+
+             // Toast notification function
             function showToast(
                 message,
                 type = "success",
@@ -142,18 +162,21 @@ const API_URL = "http://localhost:8001";
                 }
             }
 
-            // Initialize
-            document.addEventListener("DOMContentLoaded", function () {
-                // Initialize Lucide icons
-                lucide.createIcons();
+// Initialize
+             document.addEventListener("DOMContentLoaded", function () {
+                 // Initialize Lucide icons
+                 lucide.createIcons();
 
-                // Check authentication
-                checkAuth();
+                 // Initialize theme
+                 initTheme();
 
-                loadProducts();
-                loadCart();
-                loadChatHistory();
-            });
+                 // Check authentication
+                 checkAuth();
+
+                 loadProducts();
+                 loadCart();
+                 loadChatHistory();
+             });
 
             // Auth functions
             function checkAuth() {
