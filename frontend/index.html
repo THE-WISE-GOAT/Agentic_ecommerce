@@ -251,12 +251,16 @@
                         <i data-lucide="shopping-bag" class="w-8 h-8"></i>
                         Ecommerce Store
                     </h1>
-                    <div class="flex items-center gap-2">
-                        <div
-                            id="user-info"
-                            class="flex items-center gap-2 mr-4"
-                            style="display: none"
-                        >
+<div class="flex items-center gap-2">
+                         <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle dark/light mode">
+                             <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                             <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+                         </button>
+                         <div
+                             id="user-info"
+                             class="flex items-center gap-2 mr-4"
+                             style="display: none"
+                         >
                             <span
                                 class="text-sm text-gray-600"
                                 id="user-email"
