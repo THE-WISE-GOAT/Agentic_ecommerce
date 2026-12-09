@@ -18,7 +18,7 @@ setup: install db-init db-seed
 	@echo ""
 	@echo "Setup complete. Run in separate terminals:"
 	@echo "  make docker-up    # start postgres (or start your own postgres)"
-	@echo "  make run-backend  # start API on :8000"
+	@echo "  make run-backend  # start API on :8001"
 	@echo "  make run-frontend # start frontend on :3000"
 
 install:
